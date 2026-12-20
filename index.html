@@ -1194,7 +1194,8 @@ const GOOGLE_REVIEWS = {
   function paint(rating, count, reviews) {
     clearInterval(timer);
     const n = parseFloat(String(rating || "").replace(",", "."));
-    const list = (reviews || []).filter(r => r && r.text).map(r => [Math.random(), r]).sort((a, b) => a[0] - b[0]).map(x => x[1]); // todas, en orden distinto cada visita
+    const age = w => { const m = String(w || "").match(/(un|una|\d+)\s+(día|semana|mes|año)/); if (!m) return 1e9; const n = /^\d/.test(m[1]) ? +m[1] : 1; return n * ({ "día": 1, semana: 7, mes: 30, "año": 365 })[m[2]]; };
+    const list = (reviews || []).filter(r => r && r.text && !/uñas|unas\b|manicur|\bAnn?ie?\b|\bAnii?\b|\bAny\b/i.test(r.text)).map((r, i) => [age(r.when), i, r]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, 6).map(x => x[2]); // las 6 reseñas más recientes, de la más nueva a la más antigua
     const shown = n > 0 ? n.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : "";
     const c = parseInt(count, 10);
     body.innerHTML = `
@@ -2282,7 +2283,7 @@ function ask(title, text, yes = 'Sí, borrar') {
 }
 function editCita(c0) {
   const isNew = !c0.id;
-  const c = Object.assign({ fecha: today(), hora: '10:00', cliente: '', telefono: '', servicio: (svcs()[0] || {}).id, barbero: 'any', estado: 'pendiente', pago: '', extra: 0, notas: '', origen: 'panel' }, c0);
+  const c = Object.assign({ fecha: today(), hora: '10:00', cliente: '', telefono: '', servicio: 'otro', barbero: 'any', estado: 'pendiente', pago: '', extra: 0, notas: '', origen: 'panel' }, c0);
   if (c.precio == null) { const s = svcs().find(x => x.id === c.servicio); c.precio = s ? s.price : 0; }
   const seg = (name, obj, cur) => `<div class="seg" data-seg="${name}">${Object.entries(obj).map(([k, v]) => `<button type="button" data-k="${k}" class="${cur === k ? 'on' : ''}">${esc(v)}</button>`).join('')}</div>`;
   modalBg.innerHTML = `<form class="am" autocomplete="off">
@@ -2290,10 +2291,9 @@ function editCita(c0) {
     <div class="row"><div><label>Cliente *</label><input name="cliente" required maxlength="80" value="${esc(c.cliente)}"></div><div><label>Teléfono</label><input name="telefono" inputmode="tel" maxlength="20" value="${esc(c.telefono)}"></div></div>
     <div class="row three"><div><label>Fecha *</label><input type="date" name="fecha" required value="${esc(c.fecha)}"></div><div><label>Hora *</label><input type="time" name="hora" required step="900" value="${esc(c.hora)}"></div>
       <div><label>Barbero</label><select name="barbero">${[...barbers(), { id: 'any', name: 'Sin asignar' }].map(b => `<option value="${b.id}" ${(c.barbero || 'any') === b.id ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}</select></div></div>
-    <div class="row"><div><label>Servicio</label><select name="servicio">${svcs().map(s => `<option value="${s.id}" ${c.servicio === s.id ? 'selected' : ''}>${esc(s.name)} · ${s.price} €</option>`).join('')}<option value="otro" ${c.servicio === 'otro' ? 'selected' : ''}>Otro</option></select></div>
-      <div class="row" style="margin:0"><div><label>Precio (€)</label><input type="number" name="precio" min="0" step="0.5" value="${+c.precio || 0}"></div><div><label>Extra / productos (€)</label><input type="number" name="extra" min="0" step="0.5" value="${+c.extra || 0}"></div></div></div>
+    <div class="row"><div style="display:none"><label>Servicio</label><select name="servicio">${svcs().map(s => `<option value="${s.id}" ${c.servicio === s.id ? 'selected' : ''}>${esc(s.name)} · ${s.price} €</option>`).join('')}<option value="otro" ${c.servicio === 'otro' ? 'selected' : ''}>Otro</option></select></div>
+      <div class="row one" style="margin:0"><div><label>Precio (€)</label><input type="number" name="precio" min="0" step="0.5" value="${+c.precio || 0}"></div><div style="display:none"><label>Extra / productos (€)</label><input type="number" name="extra" min="0" step="0.5" value="${+c.extra || 0}"></div></div></div>
     <div class="row one"><div><label>Estado</label>${seg('estado', ESTADOS, c.estado)}</div></div>
-    <div class="row one"><div><label>Forma de pago</label>${seg('pago', Object.assign({ '': 'Sin indicar' }, PAGOS), c.pago || '')}</div></div>
     <div class="row one"><div><label>Notas</label><textarea name="notas" rows="2" maxlength="500">${esc(c.notas)}</textarea></div></div>
     <div class="total">Total <b id="amTotal">${eur(amount(c))}</b> <span id="amWarn" style="color:#ffcf5c;margin-left:10px"></span></div>
     <div class="foot">${isNew ? '<span></span>' : '<button type="button" class="abtn danger" data-del>Eliminar</button>'}<div class="r"><button type="button" class="abtn" data-cancel>Cancelar</button><button class="abtn pri" type="submit">${isNew ? 'Guardar cita' : 'Guardar cambios'}</button></div></div>
