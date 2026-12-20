@@ -810,7 +810,7 @@ html:not(.dv-admin) a[href="#admin"]{display:none!important}
   .marquee div{gap:0;animation-duration:46s;font-family:"Archivo Black",Impact,sans-serif;font-size:clamp(19px,2.3vw,30px);letter-spacing:.01em;text-transform:uppercase;color:#f2f2f0;will-change:transform;backface-visibility:hidden}
   .marquee span{display:inline-flex;align-items:center;transition:color .25s ease}
   .marquee span::before{content:"";flex:none;width:7px;height:7px;margin:0 clamp(24px,3.2vw,46px);background:linear-gradient(135deg,var(--do-red) 50%,var(--do-blue) 50%);transform:rotate(45deg);box-shadow:0 0 0 2px #0c0c0e,0 0 0 3px rgba(255,255,255,.35)}
-  @media (hover:hover) and (pointer:fine){.marquee:hover div{animation-play-state:paused}.marquee span:hover{color:#fff;text-shadow:0 0 18px rgba(255,255,255,.35)}.marquee:hover span:not(:hover){color:rgba(242,242,240,.45)}}
+  @media (hover:hover) and (pointer:fine){.marquee span:hover{color:#fff;text-shadow:0 0 18px rgba(255,255,255,.35)}.marquee:hover span:not(:hover){color:rgba(242,242,240,.45)}}
   @media (max-width:700px){.marquee{padding:18px 0}.marquee div{animation-duration:32s}}
   /* franja más fina y letras más pequeñas */
   .marquee{padding:11px 0}.marquee div{font-size:clamp(12.5px,1.15vw,16px);letter-spacing:.06em}
@@ -825,6 +825,17 @@ html:not(.dv-admin) a[href="#admin"]{display:none!important}
   .reveal{transform:translateY(22px);transition:opacity .8s var(--ease-out),transform .8s var(--ease-out)}
   img,video{-webkit-user-drag:none}
   @media (prefers-reduced-motion:reduce){.marquee div{animation-duration:120s}.reveal{transform:none;transition:opacity .4s ease}}
+  /* móvil: todo más pegado, menos hueco entre secciones */
+  @media (max-width:700px){
+    .wrap{padding-top:52px;padding-bottom:52px}
+    #catalogo{padding-top:44px;padding-bottom:48px}
+    #contacto{padding-top:56px}
+    .grid{gap:24px}
+    .team .top,.shop .top{margin-bottom:28px;gap:20px}
+    .fcols{margin-top:32px;gap:20px}
+    .copy{margin-top:32px}
+    .reveal{transform:translateY(14px)}
+  }
   </style>
   <div id="dvLoad"><div><div class="dl-logo"><span class="flag">Dominican</span><span class="script">VIP</span></div><div class="dl-bar"><i></i></div></div></div>
   <script>
@@ -883,6 +894,7 @@ html:not(.dv-admin) a[href="#admin"]{display:none!important}
     const ht=document.querySelector('.hero-title'), w=ht&&ht.querySelector('.supreme.flag'), sv=ht&&ht.querySelector('.cutz'), tx=sv&&sv.querySelector('text');
     if(!w||!tx)return;
     sv.style.left='';sv.style.top='';sv.style.right='';
+    {const hb0=document.querySelector('.hero-bottom'),he0=ht.closest('section');ht.style.top='';if(hb0){hb0.style.top='';hb0.style.bottom=''}if(he0){he0.style.height='';he0.style.minHeight=''}}
     const vb=sv.viewBox.baseVal, k=sv.getBoundingClientRect().width/vb.width, cs=getComputedStyle(tx), fs=parseFloat(cs.fontSize)||250;
     // medir la tinta real de las letras (la VIP manuscrita se sale de su caja)
     const c=document.createElement('canvas'), W=Math.ceil(fs*4), H=Math.ceil(fs*2); c.width=W; c.height=H;
@@ -901,7 +913,17 @@ html:not(.dv-admin) a[href="#admin"]{display:none!important}
     const bk=document.querySelector('.hero-book'), hero=bk&&bk.closest('section');
     if(bk&&hero){const sr=sv.getBoundingClientRect(), vb2=(ty0+(B-fs*1.3)-vb.y)*k, gap=innerWidth<=700?26:34;
       const hrT=hero.getBoundingClientRect().top, vipB=sr.top+vb2-hrT, hb=hero.querySelector('.hero-bottom'), lowT=hb?hb.getBoundingClientRect().top-hrT:vipB+gap*4;
-      bk.style.top=Math.max(vipB+gap,(vipB+lowT)/2-bk.offsetHeight/2)+'px'} // en medio entre VIP y los botones de abajo
+      if(innerWidth<=700&&hb){ // móvil: todo junto, sin huecos grandes
+        // la portada ocupa justo una pantalla: no se estira nada, solo se reparte el hueco que sobra
+        const SH=innerHeight, wTop=wr.top-hrT, bkH=bk.offsetHeight, hbH=hb.offsetHeight, blk=(vipB-wTop)+bkH+hbH;
+        const head=Math.round(Math.max(110,SH*.15)), foot=Math.round(Math.max(40,SH*.06));
+        const g2=Math.round(Math.max(60,Math.min(170,(SH-head-foot-blk)/2)));
+        const G=blk+g2*2, dy=head-wTop;
+        ht.style.top=(ht.offsetTop+dy)+'px';
+        const vb3=vipB+dy; bk.style.top=(vb3+g2)+'px';
+        hb.style.bottom='auto'; hb.style.top=(vb3+g2+bkH+g2)+'px';
+        hero.style.minHeight='0'; hero.style.height=Math.round(Math.max(SH,head+G+foot))+'px';
+      } else bk.style.top=Math.max(vipB+gap,(vipB+lowT)/2-bk.offsetHeight/2)+'px'} // en medio entre VIP y los botones de abajo
   };
   (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(fit);
   addEventListener('load',fit); addEventListener('resize',()=>{clearTimeout(fit.t);fit.t=setTimeout(fit,150)});
@@ -1012,7 +1034,7 @@ html:not(.dv-admin) a[href="#admin"]{display:none!important}
 <section class="services wrap" id="servicios">
   <div class="grid">
     <div>
-      <p class="intro reveal">Elige uno o varios servicios. Cada corte incluye lavado, peinado y un acabado con productos de la casa.</p>
+      
       <ul class="svc-list" id="svcList"></ul>
     </div>
     <ul class="prices" id="svcPrices"></ul>
@@ -1121,9 +1143,42 @@ const GOOGLE_REVIEWS = {
   placeId: "ChIJDWXOrKYnQg0RCPKLaMCkuS8", apiKey: "",
   rating: "4,6", count: "274", // ficha de Google a 19/12/2026
   reviews: [
-    { stars: 5, text: "Soy clienta de hace 3 años, tienen versatilidad y profesionalidad en todos los ámbitos… en cuanto a peluquería 10/10." },
-    { stars: 5, text: "Llevo ya un año poniéndome en sus manos y no puedo estar más contenta… Sin duda, la recomiendo al 100%." },
-    { stars: 5, text: "Un encanto de mujer y de profesional, te pregunta siempre si te va gustando y muy cuidadosa a la hora de trabajarte. La mejor en lo suyo." }
+    // reseñas reales de Google y Treatwell (sin nombres). Salen en orden distinto cada vez.
+    { stars: 5, when: "hace un mes", name: "Cliente de Treatwell", text: "Llevo ya un año poniéndome en sus manos y no puedo estar más contenta. Any es una chica encantadora, súper profesional, cuidadosa con cada detalle y siempre…" },
+    { stars: 5, when: "hace 5 meses", text: "Excelente sitio.A mi me tocó con Álvaro,muy divertido y muy profesional.Nada malo que decir del amigo mío.Crack" },
+    { stars: 5, when: "hace una semana", text: "Super contenta con ellos soy clienta de hace 3 años, tienen versatilidad y profesionalidad en todos los ámbitos destacó mucho a Any ya que con ella llevó mucho…" },
+    { stars: 5, when: "hace 2 semanas", text: "Ya llevo varias veces haciéndome las uñas con Ani, un encanto de mujer y de profesional, te pregunta siempre si te va gustando y muy cuidadosa a la hora de trabajarte. La mejor en lo suyo 🫶🏻" },
+    { stars: 5, when: "hace 4 meses", name: "Cliente de Treatwell", text: "Excelente profesionales , un servicio de parte de Natha único más agradecido y repetiré gracias chicos" },
+    { stars: 5, when: "hace 4 meses", text: "Mi peluquería de confianza , mi barbero family de lo mejor que hay en Madrid sin duda , Natta el dueño un máquina ! Llevo cortándome el pelo con ellos 10 años" },
+    { stars: 5, when: "hace 7 meses", text: "Fiel clienta de la peluqueria y de la manicurista Any me encanta como trabaja simpática y un amor para consentirlos a uno 🥰 sus trabajos son espectaculares llevo años con ella no la cambio" },
+    { stars: 5, when: "hace 8 meses", text: "Sin duda, mi sitio de confianza en Madrid para las uñas!! Ani es simplemente increíble. Súper profesional, detallista y con un gusto impecable. Siempre acierta…" },
+    { stars: 5, when: "hace 11 meses", text: "Hacen las uñas bien lindas y duraderas , si eres dominicana y buscas alguien que te haga lo que quieres tal cual , además buen ambiente y la chica muy complaciente" },
+    { stars: 5, when: "hace 3 semanas", text: "En mis uñas favoritas de todo Madrid la mejor 💯💯✨✨✨" },
+    { stars: 5, when: "hace 8 meses", text: "La mejor peluquería y el mejor lugar donde puedes acceder a arreglarte las uñas Anii es la mejor gracias por que siempre que voy me sorprendes hace más de 6 años que me cuidas me mimas y me haces sentirme mejor eres la mejor 🥰🥰🥰" },
+    { stars: 5, when: "hace 3 meses", name: "Cliente de Treatwell", text: "La mejor peluquera Alexandra 10/10" },
+    { stars: 5, when: "hace un mes", text: "La mejor peluqueria del mundo" },
+    { stars: 5, when: "hace un año", text: "¡Me encantó! Me atendió Alexandra y se dedicó tiempo completo a mi cabello para dejarlo perfectamente cepillado. Me hago Keratina pero tengo muchísima raíz y lo…" },
+    { stars: 5, when: "hace 8 meses", text: "Llevo más de 3 años haciéndome las uñas con Any , mujer encantadora y trabajadora , sobre todo el trabajo que hace en las uñas es más que encantador , súper contenta con su trabajo y dedicación" },
+    { stars: 5, when: "hace 5 años", text: "El lugar tiene una atención personalizada. Muy responsable y cordial. Los empleados son profesionales. Siempre están de buen humor, pasan buena música y trabajan al detalle. Ofrecen servicios tanto para varones como para chicas." },
+    { stars: 5, when: "hace 7 años", text: "Un lugar muy recomendable. Una nueva peluqueria abierta usera, muy amplia con buen estilo y enfoque…" },
+    { stars: 5, when: "hace 7 meses", text: "Fui a hacerme las uñas con Annie, y me encantó!! muy amable y hace un trabajo increíble. Ya tienes una clienta fija. Gracias" },
+    { stars: 5, when: "hace un año", text: "el mejor sitio de trenzas, me las hicieron en el momento a pesar de haber un error con la cita, la chica Francin super agradable y las trenzas perfectas" },
+    { stars: 5, when: "hace 4 años", text: "Local con buen ambiente y con una atención magnífica, las veces que he ido a hacerme las uñas me atendió Luna y he quedado siempre encantada con el resultado." },
+    { stars: 5, when: "hace un año", text: "La chica me dejó el pelo súper bien, me arreglo el pelo con mucha delicadeza y estoy muy satisfecha, ya sera mi peluquera para siempre excelente trabajo y muy buen ambiente" },
+    { stars: 5, when: "hace un año", text: "Excelente la atención de la chica Alexandra y su compañera, el cabello me quedó espectacular, gracias! Me salvaron el día jajaja. Se me quemó el secador y…" },
+    { stars: 5, when: "hace 2 años", text: "Peluquería dominicana donde trabajan EXPERTOS en estética, la chica que tiñe el pelo es majísima, te da consejos para cuidar el pelo y preferencias para tu…" },
+    { stars: 5, when: "hace 4 años", text: "He quedado muy contenta tanto con el trato como con mi corte de pelo! Te atienden con bastante rapidez y tienen buena tecnica de corte. Alexandra ha sido quien…" },
+    { stars: 5, when: "hace 3 años", text: "Siempre me corto con Litho T y lo recomiendo al 100%! Yo vivo retirado y voy igualmente a que me corte el pelo, lo que pides te lo hace y te recomienda lo mejor para ti y siempre hay buen ambiente entre todos. Unos grandes!!🙌🙌" },
+    { stars: 5, when: "hace 3 años", text: "Es la barbería más confiable que he ido y gracias al barbero Litho.t que cada día que voy me impresiona más por su trabajo tan impecable y preciso, es demasiado bueno en lo que hace y siempre estaré agradecido con el." },
+    { stars: 5, when: "hace 3 años", text: "Excelente atención , recomiendo este lugar, ni se diga mi barbero lithot, 100x 100 original, sus corte profesionales👊 , dedicado en lo que esta haciendo…" },
+    { stars: 5, when: "hace 3 años", text: "Excelente atención y servicio , mi hermano y yo siempre esperamos a que litho t nos atienda a mi me hace las cejas espectacular y a mi hermano lo deja muy cool…" },
+    { stars: 5, when: "hace 7 años", text: "Excelente peluquería buena atención un servicio en primera ubicación genial y confortable , limpio y sin espera" },
+    { stars: 5, when: "hace 3 años", text: "Vivo a más de 50km de madrid y cada 10 días estoy en la PELUQUERÍA DOMINICAN VIP porque son los mejores. Muchas Gracias a LITHOT por su dedicación a su trabajo, un peluquero único, trabaja con ganas y siempre te corta mejor. Siempre estaré. 5 estrella 🔥🔥🔥" },
+    { stars: 5, when: "hace 4 años", text: "Buenos peluqueros y peluqueras. Calidad - precio. Puedes encontrar tintes, diseños variados en cortes de pelo, productos que favorecen tu apariencia…" },
+    { stars: 5, when: "hace 4 años", text: "Muy buena peluquería, llevo ya bastante tiempo cortandome el pelo allí y estoy muy contento, el mejor peluquero es Ramón, aunque los demás son muy buenos también pero yo desde el primer día me lo he cortado con el, si van pidan cita con el!!!" },
+    { stars: 5, when: "hace 5 años", text: "La mejor peluquería de usera Madrid 🇪🇸 la verdad hacen de todo un poco , para chicas y chicos ' además son muy profesionales limpios y el ambiente es similar a estar en la República Dominicana 👉 gracias" },
+    { stars: 4, when: "hace 2 años", text: "Atienden super bien! Justo lo que uno quiere le hacen, tanto en uñas como en corte para chicos. Volveremos 💯%" },
+    { stars: 5, when: "hace 5 años", text: "La mejor peluquería que conozco, Natha lleva muchísimo tiempo cortandome hasta 2 veces en semana durante más de 2 años y nunca a echo algo que no me a gustado…" }
   ],
   mapsUrl: "https://www.google.com/maps/place/?q=place_id:ChIJDWXOrKYnQg0RCPKLaMCkuS8"
 };
@@ -1139,7 +1194,7 @@ const GOOGLE_REVIEWS = {
   function paint(rating, count, reviews) {
     clearInterval(timer);
     const n = parseFloat(String(rating || "").replace(",", "."));
-    const list = (reviews || []).filter(r => r && r.text).slice(0, 3);
+    const list = (reviews || []).filter(r => r && r.text).map(r => [Math.random(), r]).sort((a, b) => a[0] - b[0]).map(x => x[1]); // todas, en orden distinto cada visita
     const shown = n > 0 ? n.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : "";
     const c = parseInt(count, 10);
     body.innerHTML = `
@@ -1147,7 +1202,7 @@ const GOOGLE_REVIEWS = {
         <div class="rv-cap">${GL}<span class="cap"></span></div></div>
       <div class="rv-right">
         ${list.length ? `<div class="rv-slides">${list.map((r, i) => `<div class="rv-slide ${i ? "" : "on"}"><div class="rv-stars" aria-label="${Math.round(r.stars) || 5} estrellas">${"★".repeat(Math.max(1, Math.min(5, Math.round(r.stars) || 5)))}</div><div class="rv-quote"></div><div class="rv-who"><b></b><span></span></div></div>`).join("")}</div>
-          ${list.length > 1 ? `<div class="rv-dots">${list.map((_, i) => `<button class="${i ? "" : "on"}" aria-label="Reseña ${i + 1}"></button>`).join("")}</div>` : ""}`
+          ${list.length > 1 ? (list.length <= 8 ? `<div class="rv-dots">${list.map((_, i) => `<button class="${i ? "" : "on"}" aria-label="Reseña ${i + 1}"></button>`).join("")}</div>` : `<div class="rv-dots rv-count" style="align-items:center;gap:14px;font-size:13px;color:#6b6b70"><button class="on" data-step="-1" aria-label="Reseña anterior" style="width:auto;height:auto;font-size:18px;color:#0a0a0a">←</button><span class="rv-n">1 / ${list.length}</span><button class="on" data-step="1" aria-label="Reseña siguiente" style="width:auto;height:auto;font-size:18px;color:#0a0a0a">→</button></div><style>.rv-count button::after{display:none}</style>`) : ""}`
         : `<div class="rv-stars">★★★★★</div><p class="rv-empty">Cuéntanos qué tal te hemos dejado. Tu reseña ayuda a que más gente nos conozca.</p>`}
         <a class="rv-cta" href="${write()}" ${EXT}><span class="st">★★★★★</span>Poner tu reseña</a>
       </div>`;
@@ -1160,8 +1215,9 @@ const GOOGLE_REVIEWS = {
       s.querySelector(".rv-who span").textContent = list[i].when ? " · " + list[i].when : "";
     });
     let cur = 0;
-    const go = i => { cur = i; slides.forEach((s, k) => s.classList.toggle("on", k === i)); dots.forEach((d, k) => d.classList.toggle("on", k === i)); };
-    dots.forEach((d, i) => d.onclick = () => { go(i); clearInterval(timer); timer = setInterval(() => go((cur + 1) % slides.length), 6000); });
+    const rvN = body.querySelector(".rv-n");
+    const go = i => { cur = i; slides.forEach((s, k) => s.classList.toggle("on", k === i)); if (rvN) rvN.textContent = (i + 1) + " / " + slides.length; else dots.forEach((d, k) => d.classList.toggle("on", k === i)); };
+    dots.forEach((d, i) => d.onclick = () => { go(rvN ? (cur + slides.length + (+d.dataset.step)) % slides.length : i); clearInterval(timer); timer = setInterval(() => go((cur + 1) % slides.length), 6000); });
     if (slides.length > 1) timer = setInterval(() => go((cur + 1) % slides.length), 6000);
   }
 
@@ -1178,9 +1234,9 @@ const GOOGLE_REVIEWS = {
       if (d.googleMapsUri && !G.mapsUrl && /^https:\/\//.test(d.googleMapsUri)) G.mapsUrl = d.googleMapsUri;
       const rv = (d.reviews || []).filter(x => x.rating >= 4 && x.text && x.text.text)
         .sort((a, b) => b.rating - a.rating || String(b.publishTime).localeCompare(String(a.publishTime)))
-        .slice(0, 3).map(x => ({ stars: x.rating, text: x.text.text, when: x.relativePublishTimeDescription || "" }));
+        .map(x => ({ stars: x.rating, text: x.text.text, when: x.relativePublishTimeDescription || "" }));
       try { localStorage.setItem(KEY, JSON.stringify({ id: G.placeId, r: d.rating, c: d.userRatingCount || 0, rv, t: Date.now() })); } catch (e) {}
-      paint(d.rating, d.userRatingCount, rv.length ? rv : G.reviews);
+      paint(d.rating, d.userRatingCount, rv.concat((G.reviews || []).filter(m => !rv.some(x => x.text === m.text))));
     }).catch(e => console.warn("No se pudo leer Google:", e));
   }
 })();
@@ -1190,11 +1246,12 @@ const GOOGLE_REVIEWS = {
 <!-- ================= FOOTER ================= -->
 <footer  id="contacto">
   <div class="fcols">
-    <div><h4>Dirección</h4><a href="https://www.google.com/maps/search/?api=1&query=Calle+de+Marcelo+Usera+20+28026+Madrid" target="_blank" rel="noopener">Calle de Marcelo Usera, 20<br>28026 Madrid</a></div>
-    <div><h4>Horario</h4>Lun – Mié · 10:00 – 21:30<br>Jue – Sáb · 10:00 – 22:00<br>Domingo · 11:00 – 18:00</div>
-    <div><h4>Contacto</h4><a href="tel:+34643291085">643 29 10 85</a><br><a href="mailto:castronathanael19@gmail.com">castronathanael19@gmail.com</a></div>
-    <div><h4>Síguenos</h4><a href="https://www.instagram.com/peluqueria_dominicanvip/" target="_blank" rel="noopener">Instagram<br>@peluqueria_dominicanvip</a></div>
+    <div><h4>Dirección</h4><a class="fi" href="https://www.google.com/maps/search/?api=1&query=Calle+de+Marcelo+Usera+20+28026+Madrid" target="_blank" rel="noopener"><svg class="fic fmap" viewBox="0 0 24 24" aria-hidden="true"><defs><clipPath id="pinC"><path d="M12 1.5c-4.3 0-7.8 3.4-7.8 7.7 0 5.6 7.8 13.3 7.8 13.3s7.8-7.7 7.8-13.3c0-4.3-3.5-7.7-7.8-7.7z"/></clipPath></defs><g clip-path="url(#pinC)"><rect x="0" y="0" width="24" height="24" fill="#34a853"/><path d="M4 0h20v9.2L12 9.2z" fill="#4285f4"/><path d="M0 0h12L6.6 4.6 0 11z" fill="#ea4335"/><path d="M12 9.2 24 9.2V24H12z" fill="#4285f4"/><path d="M6.6 4.6 12 9.2 4 17 0 11z" fill="#fbbc04"/><path d="M4 0h12.3L12 9.2 6.6 4.6z" fill="#ea4335"/></g><circle cx="12" cy="9.2" r="3" fill="#a52714"/></svg><span>Calle de Marcelo Usera, 20<br>28026 Madrid</span></a></div>
+    <div><h4>Horario</h4><div class="fi"><svg class="fic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="3" fill="#fff"/><path d="M3 7.5a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3V9H3z" fill="#ea4335"/><rect x="7" y="2.5" width="2" height="4" rx="1" fill="#bdbdc1"/><rect x="15" y="2.5" width="2" height="4" rx="1" fill="#bdbdc1"/><g fill="#3c3c40"><rect x="6.5" y="11.5" width="2.5" height="2.2" rx=".5"/><rect x="10.8" y="11.5" width="2.5" height="2.2" rx=".5"/><rect x="15" y="11.5" width="2.5" height="2.2" rx=".5"/><rect x="6.5" y="15.6" width="2.5" height="2.2" rx=".5"/><rect x="10.8" y="15.6" width="2.5" height="2.2" rx=".5"/></g></svg><span>Lun – Mié · 10:00 – 21:30<br>Jue – Sáb · 10:00 – 22:00<br>Domingo · 11:00 – 18:00</span></div></div>
+    <div><h4>Contacto</h4><a class="fi" href="tel:+34643291085" data-contact><svg class="fic" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#34c759"/><path fill="#fff" d="M8.6 10.9a9.6 9.6 0 0 0 4.5 4.5l1.5-1.5c.2-.2.5-.3.7-.1.8.3 1.6.4 2.4.4.4 0 .7.3.7.7v2.4c0 .4-.3.7-.7.7A11.6 11.6 0 0 1 6 6.3c0-.4.3-.7.7-.7h2.4c.4 0 .7.3.7.7 0 .8.1 1.6.4 2.4.1.2 0 .5-.1.7z"/></svg><span>643 29 10 85</span></a><a class="fi nw" href="mailto:castronathanael19@gmail.com" target="_blank" rel="noopener"><svg class="fic" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285f4" d="M2 7.2V18c0 .8.7 1.5 1.5 1.5H6.5V11l-4.5-3.8z"/><path fill="#34a853" d="M17.5 19.5h3c.8 0 1.5-.7 1.5-1.5V7.2L17.5 11z"/><path fill="#fbbc04" d="M17.5 5.5V11L22 7.2V6c0-1.6-1.8-2.5-3.1-1.6z"/><path fill="#ea4335" d="M6.5 11V5.5L12 9.6l5.5-4.1V11L12 15.1z"/><path fill="#c5221f" d="M2 6v1.2L6.5 11V5.5L5.1 4.4C3.8 3.5 2 4.4 2 6z"/></svg><span>castronathanael19@gmail.com</span></a></div>
+    <div><h4>Síguenos</h4><a class="fi" href="https://www.instagram.com/peluqueria_dominicanvip/" target="_blank" rel="noopener"><svg class="fic" viewBox="0 0 24 24" aria-hidden="true"><defs><radialGradient id="igG" cx="30%" cy="107%" r="150%"><stop offset="0" stop-color="#fdf497"/><stop offset=".05" stop-color="#fdf497"/><stop offset=".45" stop-color="#fd5949"/><stop offset=".6" stop-color="#d6249f"/><stop offset=".9" stop-color="#285aeb"/></radialGradient></defs><rect width="24" height="24" rx="6.5" fill="url(#igG)"/><rect x="5.5" y="5.5" width="13" height="13" rx="4" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="3.1" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16.2" cy="7.8" r="1" fill="#fff"/></svg><span>Instagram</span></a></div>
   </div>
+  <style>.fcols .fi{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px;color:inherit;transition:color .25s}.fcols a.fi:hover{color:#fff}.fcols .fi .fic{width:18px;height:18px;flex:none;margin-top:2px}.fcols .fi .fmap{width:23px;height:23px;margin:-1px -4px 0 -1px}.fcols .fi.nw span{white-space:nowrap;overflow-wrap:normal}.fcols .fi span{min-width:0;overflow-wrap:anywhere}</style>
   <div class="copy"><span>© 2027 Dominican VIP · <a href="#admin" class="link" style="opacity:.6">Acceso barbería</a></span><a href="#inicio" class="link">Volver arriba ↑</a></div>
 </footer>
 
