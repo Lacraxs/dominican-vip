@@ -8,7 +8,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Inter+Tight:wght@300;400;500;600;700;800&family=Pinyon+Script&family=Archivo+Black&family=Outfit:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Inter+Tight:wght@300;400;500;600;700;800&family=Pinyon+Script&family=Archivo+Black&family=Playfair+Display:wght@600&family=Outfit:wght@700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#060607; --ink:#f4f4f2; --mute:#8b8b8f; --line:rgba(255,255,255,.12);
@@ -114,6 +114,12 @@ footer .big .flag{letter-spacing:-.02em;font-weight:700}
 .hero-title .supreme{font-size:clamp(70px,14.5vw,200px)}
 .hero-title .cutz{width:min(54vw,680px);overflow:visible}
 @media (max-width:700px){.hero-title .supreme{font-size:15.5vw}}
+/* logo como la imagen: Dominican en serif con la bandera plana (i blanca) y VIP encima en caligrafía */
+.hero-title .supreme{font-family:"Playfair Display",Didot,"Bodoni 72",Georgia,serif;font-weight:600;letter-spacing:-.035em;line-height:1}
+.hero-title .supreme.flag,.hero-title .supreme.flag.shaved{--ix:-.103em;background:linear-gradient(#fff,#fff) calc(50% + var(--ix)) .379em/.13em .56em no-repeat,linear-gradient(180deg,transparent 59.4%,#fff 59.4%,#fff 67.9%,transparent 67.9%),conic-gradient(from 0deg at calc(50% + var(--ix) + .07em) 63.6%,#d50032 0 25%,#0033a0 0 50%,#d50032 0 75%,#0033a0 0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-title .supreme.flag.shaved{animation:none;opacity:1;transform:none}
+.hero-title .cutz{top:15%}
+@media (max-width:700px){.hero-title .cutz{top:12%}}
 #clipper{position:absolute;left:0;top:0;width:150px;z-index:3;pointer-events:none;will-change:transform;filter:drop-shadow(0 30px 30px rgba(0,0,0,.6))}
 
 .hero-card{position:absolute;left:28px;top:47vh;width:170px;padding:10px;border:1px solid var(--line);border-radius:4px;background:rgba(0,0,0,.35);backdrop-filter:blur(8px);font-size:11px;
